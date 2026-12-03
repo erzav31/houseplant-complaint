@@ -2,7 +2,7 @@
 // Writes one text message (one line, at most 20 words, 1-140 characters)
 // to /output/entry.txt. The line: a thirsty houseplant counts the hours
 // of a week without water, and ends on the smug cactus next door.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const LINE =
   "I kept count: 168 hours, no water, and the cactus next door looks smug.";
@@ -21,6 +21,11 @@ function main(): void {
   }
   mkdirSync("/output", { recursive: true });
   writeFileSync("/output/entry.txt", line, "utf8");
+  // Verify the round-trip: what was written is exactly the gated line.
+  const written = readFileSync("/output/entry.txt", "utf8");
+  if (written !== line) {
+    throw new Error("entry.txt round-trip mismatch");
+  }
   console.log(`wrote ${line.length} characters, ${words} words to /output/entry.txt`);
 }
 
